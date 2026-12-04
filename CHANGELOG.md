@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — December 4, 2026
 
+- First Visual Studio Marketplace release, with a new icon and README.
 - Rename the extension from CommitMuse to **CommitLore** (`commit-lore`). Commands, settings and the context key now use the `commitLore.*` namespace instead of `geminiCommit.*`; the stored API key must be set again.
 
 ## 0.1.0 — October 23, 2026

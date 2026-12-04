@@ -1,17 +1,62 @@
 {
   "name": "commit-lore",
-  "displayName": "CommitLore — Gemini Commit Messages",
-  "description": "Turn your Git diff into a thoughtful commit message with Gemini. Review it in Source Control before committing.",
-  "version": "0.1.0",
-  "publisher": "robin-local",
+  "displayName": "CommitLore — AI Commit Messages with Gemini",
+  "description": "Generate clear, detailed Git commit messages from your staged changes with Google Gemini — one click in Source Control, reviewed before you commit.",
+  "version": "0.2.0",
+  "publisher": "singhrobinkumar",
+  "author": {
+    "name": "Robin"
+  },
   "license": "MIT",
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["SCM Providers", "Other"],
-  "keywords": ["git", "commit", "gemini", "ai", "commit message"],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1E1B4B",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "homepage": "https://github.com/SinghRobinKumar/CommitLore#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SinghRobinKumar/CommitLore.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SinghRobinKumar/CommitLore/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "commit",
+    "commit message",
+    "gemini",
+    "ai",
+    "conventional commits",
+    "source control",
+    "generator"
+  ],
   "main": "./dist/extension.js",
-  "extensionKind": ["workspace"],
-  "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": false },
-  "activationEvents": ["onCommand:commitLore.generate", "onCommand:commitLore.generateWithIntent", "onCommand:commitLore.setApiKey", "onCommand:commitLore.clearApiKey", "onCommand:commitLore.cancel"],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "onCommand:commitLore.generate",
+    "onCommand:commitLore.generateWithIntent",
+    "onCommand:commitLore.setApiKey",
+    "onCommand:commitLore.clearApiKey",
+    "onCommand:commitLore.cancel"
+  ],
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "npm run typecheck && node scripts/build.mjs",
@@ -19,38 +64,143 @@
     "watch": "node scripts/build.mjs --watch",
     "test": "node scripts/test.mjs",
     "test:host": "node scripts/test-host.mjs",
-    "package": "vsce package --allow-missing-repository"
+    "package": "vsce package",
+    "publish": "vsce publish"
   },
   "contributes": {
     "commands": [
-      { "command": "commitLore.generate", "title": "CommitLore: Generate Commit Message", "icon": "$(sparkle)", "enablement": "isWorkspaceTrusted" },
-      { "command": "commitLore.generateWithIntent", "title": "CommitLore: Generate with Intent…", "enablement": "isWorkspaceTrusted" },
-      { "command": "commitLore.setApiKey", "title": "CommitLore: Set Gemini API Key" },
-      { "command": "commitLore.clearApiKey", "title": "CommitLore: Clear Gemini API Key" },
-      { "command": "commitLore.cancel", "title": "CommitLore: Cancel Generation", "icon": "$(debug-stop)", "enablement": "commitLore.generating" }
+      {
+        "command": "commitLore.generate",
+        "title": "CommitLore: Generate Commit Message",
+        "icon": "$(sparkle)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "commitLore.generateWithIntent",
+        "title": "CommitLore: Generate with Intent…",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "commitLore.setApiKey",
+        "title": "CommitLore: Set Gemini API Key"
+      },
+      {
+        "command": "commitLore.clearApiKey",
+        "title": "CommitLore: Clear Gemini API Key"
+      },
+      {
+        "command": "commitLore.cancel",
+        "title": "CommitLore: Cancel Generation",
+        "icon": "$(debug-stop)",
+        "enablement": "commitLore.generating"
+      }
     ],
     "menus": {
       "scm/title": [
-        { "command": "commitLore.generate", "when": "scmProvider == git", "group": "navigation@1" },
-        { "command": "commitLore.generateWithIntent", "when": "scmProvider == git", "group": "2_generation" },
-        { "command": "commitLore.cancel", "when": "scmProvider == git && commitLore.generating", "group": "navigation@2" }
+        {
+          "command": "commitLore.generate",
+          "when": "scmProvider == git",
+          "group": "navigation@1"
+        },
+        {
+          "command": "commitLore.generateWithIntent",
+          "when": "scmProvider == git",
+          "group": "2_generation"
+        },
+        {
+          "command": "commitLore.cancel",
+          "when": "scmProvider == git && commitLore.generating",
+          "group": "navigation@2"
+        }
       ]
     },
     "configuration": {
       "title": "CommitLore",
       "properties": {
-        "commitLore.model": { "type": "string", "default": "gemini-3.5-flash-lite", "scope": "resource", "description": "Gemini model ID. Use a model available to your Google AI Studio project." },
-        "commitLore.temperature": { "type": "number", "default": 0.3, "minimum": 0, "maximum": 2, "scope": "resource", "description": "Generation temperature; lower values keep messages focused." },
-        "commitLore.maxOutputTokens": { "type": "integer", "default": 4096, "minimum": 128, "maximum": 65536, "scope": "resource", "description": "Maximum response tokens, including model thinking tokens where applicable." },
-        "commitLore.maxDiffChars": { "type": "integer", "default": 60000, "minimum": 1000, "maximum": 1000000, "scope": "resource", "description": "Total diff content character budget, shared fairly between files. File list and stat are always retained." },
-        "commitLore.diffContextLines": { "type": "integer", "default": 8, "minimum": 0, "maximum": 30, "scope": "resource", "description": "Unchanged lines around each edit, helping Gemini understand surrounding behavior." },
-        "commitLore.includeProjectContext": { "type": "boolean", "default": true, "scope": "resource", "description": "Send bounded excerpts from tracked project summaries, directly imported local modules, and nearby tests. Staged generation reads the index so unstaged edits do not leak into its context." },
-        "commitLore.maxContextChars": { "type": "integer", "default": 16000, "minimum": 0, "maximum": 60000, "scope": "resource", "description": "Supporting context character budget, separate from the diff budget. Set to 0 to send no supporting excerpts." },
-        "commitLore.language": { "type": "string", "default": "English", "scope": "resource", "description": "Language for the generated commit message." },
-        "commitLore.useConventionalCommits": { "type": "boolean", "default": true, "scope": "resource", "description": "Use Conventional Commits such as feat(scope): description." },
-        "commitLore.matchRecentCommitStyle": { "type": "boolean", "default": true, "scope": "resource", "description": "Include the last 10 commit subjects as style examples." },
-        "commitLore.systemPromptOverride": { "type": "string", "default": "", "scope": "resource", "editPresentation": "multilineText", "description": "Fully replace the built-in system prompt. Extra instructions are not appended when an override is set." },
-        "commitLore.extraInstructions": { "type": "string", "default": "", "scope": "resource", "editPresentation": "multilineText", "description": "Append instructions to the built-in system prompt." }
+        "commitLore.model": {
+          "type": "string",
+          "default": "gemini-3.5-flash-lite",
+          "scope": "resource",
+          "description": "Gemini model ID. Use a model available to your Google AI Studio project."
+        },
+        "commitLore.temperature": {
+          "type": "number",
+          "default": 0.3,
+          "minimum": 0,
+          "maximum": 2,
+          "scope": "resource",
+          "description": "Generation temperature; lower values keep messages focused."
+        },
+        "commitLore.maxOutputTokens": {
+          "type": "integer",
+          "default": 4096,
+          "minimum": 128,
+          "maximum": 65536,
+          "scope": "resource",
+          "description": "Maximum response tokens, including model thinking tokens where applicable."
+        },
+        "commitLore.maxDiffChars": {
+          "type": "integer",
+          "default": 60000,
+          "minimum": 1000,
+          "maximum": 1000000,
+          "scope": "resource",
+          "description": "Total diff content character budget, shared fairly between files. File list and stat are always retained."
+        },
+        "commitLore.diffContextLines": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 0,
+          "maximum": 30,
+          "scope": "resource",
+          "description": "Unchanged lines around each edit, helping Gemini understand surrounding behavior."
+        },
+        "commitLore.includeProjectContext": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Send bounded excerpts from tracked project summaries, directly imported local modules, and nearby tests. Staged generation reads the index so unstaged edits do not leak into its context."
+        },
+        "commitLore.maxContextChars": {
+          "type": "integer",
+          "default": 16000,
+          "minimum": 0,
+          "maximum": 60000,
+          "scope": "resource",
+          "description": "Supporting context character budget, separate from the diff budget. Set to 0 to send no supporting excerpts."
+        },
+        "commitLore.language": {
+          "type": "string",
+          "default": "English",
+          "scope": "resource",
+          "description": "Language for the generated commit message."
+        },
+        "commitLore.useConventionalCommits": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Use Conventional Commits such as feat(scope): description."
+        },
+        "commitLore.matchRecentCommitStyle": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Include the last 10 commit subjects as style examples."
+        },
+        "commitLore.systemPromptOverride": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "editPresentation": "multilineText",
+          "description": "Fully replace the built-in system prompt. Extra instructions are not appended when an override is set."
+        },
+        "commitLore.extraInstructions": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "editPresentation": "multilineText",
+          "description": "Append instructions to the built-in system prompt."
+        }
       }
     }
   },

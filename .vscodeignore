@@ -9,3 +9,5 @@ package-lock.json
 .gitignore
 **/*.vsix
 TESTING.md
+PUBLISHING.md
+.github/**
